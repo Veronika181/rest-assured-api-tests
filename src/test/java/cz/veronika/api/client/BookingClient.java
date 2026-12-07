@@ -5,6 +5,7 @@ import static io.restassured.RestAssured.given;
 import cz.veronika.api.config.ApiConfig;
 import cz.veronika.api.model.AuthRequest;
 import cz.veronika.api.model.Booking;
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.config.LogConfig;
@@ -27,6 +28,8 @@ public class BookingClient {
             // Při selhání ověření se do výstupu vypíše celý požadavek i odpověď.
             .setConfig(RestAssured.config().logConfig(
                     LogConfig.logConfig().enableLoggingOfRequestAndResponseIfValidationFails()))
+            // Do Allure reportu se ke každému kroku přiloží požadavek a odpověď.
+            .addFilter(new AllureRestAssured())
             .build();
 
     private RequestSpecification request() {
