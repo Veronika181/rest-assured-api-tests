@@ -1,0 +1,13 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Každý test si vytváří vlastní data, takže třídy mohou běžet souběžně. -->
+<suite name="Restful Booker API" parallel="classes" thread-count="4">
+    <test name="API">
+        <classes>
+            <class name="cz.veronika.api.tests.HealthCheckTest"/>
+            <class name="cz.veronika.api.tests.AuthTest"/>
+            <class name="cz.veronika.api.tests.BookingCrudTest"/>
+            <class name="cz.veronika.api.tests.BookingSearchTest"/>
+            <class name="cz.veronika.api.tests.BookingSecurityTest"/>
+        </classes>
+    </test>
+</suite>
