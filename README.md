@@ -2,6 +2,8 @@
 
 [![API tests](https://github.com/Veronika181/rest-assured-api-tests/actions/workflows/api-tests.yml/badge.svg)](https://github.com/Veronika181/rest-assured-api-tests/actions/workflows/api-tests.yml)
 
+![Allure report: 19 tests, 100 % passed](docs/images/allure-report.png)
+
 Automated API tests for [Restful Booker](https://restful-booker.herokuapp.com/apidoc/index.html), a public practice API for hotel bookings with token authentication. Written in **Java 21** with **REST Assured**, **TestNG**, **AssertJ**, **Allure** and **Maven**.
 
 📊 **Latest test report:** [veronika181.github.io/rest-assured-api-tests](https://veronika181.github.io/rest-assured-api-tests/) (Allure, published by CI after every run on `main`)
