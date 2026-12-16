@@ -81,4 +81,33 @@ public class MyFirstTest extends BaseApiTest {
                 .body("totalprice", equalTo(newPrice))
                 .body("firstname", equalTo(booking.firstname()));         // mezera 5: jméno se změnit nemělo
     }
+
+    /*
+     * MŮJ ČTVRTÝ TEST: smazání rezervace přes DELETE
+     * Vytvoří rezervaci, smaže ji (potřebuje token) a ověří, že už neexistuje.
+     * Mezery jsou doplněné, nápověda zůstala v komentářích vpravo.
+     * Spuštění:  mvn test -Dtest=MyFirstTest
+     * Hotovo, když uvidíš:  Tests run: 4, Failures: 0  a  BUILD SUCCESS
+     */
+    @Test(description = "Smazaná rezervace už neexistuje")
+    public void deletedBookingIsGone() {
+        // 1. vytvoř rezervaci
+        int id = createBooking(BookingFactory.validBooking()).bookingid();
+
+        // 2. mazání potřebuje přihlášení: získej token
+        String token = client.token();                  // mezera 1: stejná metoda jako ve třetím testu
+
+        // 3. smaž rezervaci
+        client.delete(id, token)                           // mezera 2: metoda klienta pro DELETE
+                .then()
+                .statusCode(201);                       // mezera 3: Restful Booker po smazání vrací 201 Created (zvláštnost tohoto API)
+
+        // 4. rezervaci jsme smazali sami, úklid po testu ji už mazat nemusí
+        forget(id);                                        // mezera 4: metoda z BaseApiTest, která rezervaci vyřadí z úklidu
+
+        // 5. GET na smazanou rezervaci musí vrátit "nenalezeno"
+        client.get(id)
+                .then()
+                .statusCode(404);                       // mezera 5: stejný kód jako v druhém testu
+    }
 }
