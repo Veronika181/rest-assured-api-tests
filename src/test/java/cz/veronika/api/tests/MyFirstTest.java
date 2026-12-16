@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.equalTo;
 
 import cz.veronika.api.data.BookingFactory;
 import cz.veronika.api.model.Booking;
+import java.util.Map;
 import org.testng.annotations.Test;
 
 /*
@@ -109,5 +110,30 @@ public class MyFirstTest extends BaseApiTest {
         client.get(id)
                 .then()
                 .statusCode(404);                       // mezera 5: stejný kód jako v druhém testu
+    }
+
+    /*
+     * MŮJ PÁTÝ TEST: částečná úprava přes PATCH
+     * PATCH pošle jen to, co se mění (tady jméno). Ostatní údaje musí zůstat stejné.
+     * Mezery jsou doplněné, nápověda zůstala v komentářích vpravo.
+     * Spuštění:  mvn test -Dtest=MyFirstTest
+     * Hotovo, když uvidíš:  Tests run: 5, Failures: 0  a  BUILD SUCCESS
+     */
+    @Test(description = "PATCH změní jen jméno, ostatní zůstane")
+    public void patchChangesOnlyFirstname() {
+        // 1. vytvoř rezervaci
+        Booking booking = BookingFactory.validBooking();
+        int id = createBooking(booking).bookingid();
+
+        // 2. připrav změnu: jen jedno pole
+        Map<String, String> changes = Map.of("firstname", "Veronika");    // mezera 1: název pole se jménem (stejný jako v body("...") v prvním testu)
+
+        // 3. pošli PATCH s tokenem
+        client.partialUpdate(id, changes, client.token())                     // mezera 2: metoda klienta pro PATCH (v BookingClient se jmenuje "částečná úprava" anglicky)
+                .then()
+                .statusCode(200)                                     // mezera 3: úspěšná úprava vrací stejný kód jako PUT
+                .body("firstname", equalTo("Veronika"))                  // mezera 4: nové jméno z kroku 2
+                .body("lastname", equalTo(booking.lastname()))           // mezera 5: příjmení se změnit nemělo
+                .body("totalprice", equalTo(booking.totalprice())); // cena taky zůstala
     }
 }
