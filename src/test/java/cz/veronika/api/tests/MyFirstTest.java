@@ -136,4 +136,31 @@ public class MyFirstTest extends BaseApiTest {
                 .body("lastname", equalTo(booking.lastname()))           // mezera 5: příjmení se změnit nemělo
                 .body("totalprice", equalTo(booking.totalprice())); // cena taky zůstala
     }
+
+    /*
+     * MŮJ ŠESTÝ TEST: bezpečnost, úprava bez přihlášení
+     * Kdo nemá token, nesmí rezervaci změnit. API musí vrátit 403 Forbidden
+     * a rezervace musí zůstat beze změny.
+     * Mezery jsou doplněné, nápověda zůstala v komentářích vpravo.
+     * Spuštění:  mvn test -Dtest=MyFirstTest
+     * Hotovo, když uvidíš:  Tests run: 6, Failures: 0  a  BUILD SUCCESS
+     */
+    @Test(description = "PUT bez tokenu vrátí 403 a nic nezmění")
+    public void putWithoutTokenIsForbidden() {
+        // 1. vytvoř rezervaci
+        Booking booking = BookingFactory.validBooking();
+        int id = createBooking(booking).bookingid();
+
+        // 2. zkus změnit cenu BEZ tokenu
+        Booking changed = BookingFactory.withPrice(booking, 1);
+        client.update(id, changed, null)                 // mezera 1: hodnota, která v Javě znamená "nic" (žádný token)
+                .then()
+                .statusCode(403);                       // mezera 2: kód pro "zakázáno" (Forbidden)
+
+        // 3. ověř, že se rezervace opravdu nezměnila
+        client.get(id)
+                .then()
+                .statusCode(200)
+                .body("totalprice", equalTo(booking.totalprice()));   // mezera 3: PŮVODNÍ cena (metoda záznamu Booking)
+    }
 }
