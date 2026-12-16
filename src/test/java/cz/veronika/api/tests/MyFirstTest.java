@@ -46,4 +46,39 @@ public class MyFirstTest extends BaseApiTest {
                 .statusCode(404)                  // mezera 3: kód pro "nenalezeno"
                 .body(equalTo("Not Found"));      // mezera 4: text, který API vrátí v těle odpovědi
     }
+
+    /*
+     * MŮJ TŘETÍ TEST: úprava rezervace přes PUT
+     * Vytvoří rezervaci, změní jí cenu přes PUT (potřebuje token) a ověří,
+     * že nová cena platí v odpovědi i při dalším GET.
+     * Mezery jsou doplněné, nápověda zůstala v komentářích vpravo.
+     * Spuštění:  mvn test -Dtest=MyFirstTest
+     * Hotovo, když uvidíš:  Tests run: 3, Failures: 0  a  BUILD SUCCESS
+     */
+    @Test(description = "PUT změní cenu rezervace")
+    public void putChangesPrice() {
+        // 1. vytvoř rezervaci
+        Booking booking = BookingFactory.validBooking();
+        int id = createBooking(booking).bookingid();
+
+        // 2. připrav stejnou rezervaci s novou cenou
+        int newPrice = 999;                                          // mezera 1: libovolné kladné číslo, např. 999
+        Booking changed = BookingFactory.withPrice(booking, newPrice);
+
+        // 3. PUT potřebuje přihlášení: získej token
+        String token = client.token();                                 // mezera 2: metoda klienta, která vrátí token
+
+        // 4. pošli PUT a zkontroluj odpověď
+        client.update(id, changed, token)
+                .then()
+                .statusCode(200)                                     // mezera 3: úspěšný PUT vrací stejný kód jako úspěšný GET
+                .body("totalprice", equalTo(newPrice));                  // mezera 4: cena, kterou jsi poslala v kroku 2
+
+        // 5. načti rezervaci znovu: změna se musí opravdu uložit
+        client.get(id)
+                .then()
+                .statusCode(200)
+                .body("totalprice", equalTo(newPrice))
+                .body("firstname", equalTo(booking.firstname()));         // mezera 5: jméno se změnit nemělo
+    }
 }
